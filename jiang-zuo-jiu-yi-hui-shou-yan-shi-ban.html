@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>江左旧衣回收</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#e9edea;color:#111;font-size:19px;line-height:1.55}
+button,input,textarea{font:inherit}
+button{cursor:pointer;background:none;border:0;color:inherit;padding:0}
+:focus-visible{outline:3px solid #07a050;outline-offset:2px}
+.stage{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.phone{width:100%;max-width:430px;height:100dvh;background:#f2f2f2;position:relative;display:flex;flex-direction:column;overflow:hidden;flex:none}
+.desk-tip{display:none}
+@media(min-width:640px){
+ body{background:#dfe6df}
+ .stage{padding:24px 0 14px}
+ .phone{width:392px;height:min(844px,calc(100dvh - 88px));min-height:560px;border:11px solid #141414;border-radius:54px;box-shadow:0 28px 64px rgba(20,40,28,.32)}
+ .desk-tip{display:block;margin-top:14px;color:#44554a;font-size:15px;text-align:center}
+}
+/* 状态栏 + 小程序导航栏（保留微信外壳） */
+.statusbar{height:44px;flex:none;background:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 5px 30px;position:relative;z-index:60}
+.statusbar .time{font-size:15px;font-weight:600;line-height:1}
+.island{display:none}
+@media(min-width:640px){.statusbar{height:54px;padding-bottom:8px}.island{display:block;position:absolute;top:11px;left:50%;transform:translateX(-50%);width:112px;height:30px;background:#000;border-radius:20px}}
+.navbar{height:48px;flex:none;background:#fff;position:relative;display:flex;align-items:center;padding:0 10px;z-index:60;border-bottom:1px solid #e5e5e5}
+.nav-left{display:flex;align-items:center;height:34px;border:1px solid rgba(0,0,0,.16);border-radius:17px;overflow:hidden}
+.nav-left button{width:44px;height:34px;display:grid;place-items:center}
+.nav-left button.dim{opacity:.25}
+.nav-left .div{width:1px;height:18px;background:rgba(0,0,0,.16)}
+.nav-title{position:absolute;left:112px;right:112px;text-align:center;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.capsule{margin-left:auto;display:flex;align-items:center;width:89px;height:34px;border:1px solid rgba(0,0,0,.16);border-radius:17px;overflow:hidden;flex:none}
+.capsule button{flex:1;height:34px;display:grid;place-items:center}
+.capsule .div{width:1px;height:18px;background:rgba(0,0,0,.16)}
+.capsule .dots{display:flex;gap:4px}.capsule .dots i{width:5px;height:5px;border-radius:50%;background:#000}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.view{display:none;padding:18px 16px 28px}
+.view.on{display:block}
+/* 首页 */
+.shop{font-size:18px;color:#333;text-align:center;margin:2px 0 14px}
+.shop b{font-size:20px;color:#111}
+.price-card{background:#fff;border-radius:16px;padding:8px 20px 14px;border:2px solid #d9e8dd}
+.price-card h1{font-size:26px;margin:14px 0 6px;text-align:center}
+.price-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 2px;border-top:1px solid #e8e8e8}
+.price-row:first-of-type{border-top:0}
+.price-row .name{font-size:22px;font-weight:700;line-height:1.35}
+.price-row .name small{display:block;font-size:18px;font-weight:400;color:#444;margin-top:2px}
+.price-row .amt{font-size:30px;font-weight:800;color:#d81f26;white-space:nowrap;text-align:right;line-height:1.2}
+.price-row .amt small{font-size:18px;font-weight:600;color:#333}
+.price-row .amt.ask{font-size:24px;color:#067a3d}
+.settle{background:#fff8e6;border:2px solid #f0d48a;border-radius:14px;padding:16px 18px;margin-top:16px;font-size:19px;line-height:1.6;color:#4a3600}
+.settle b{color:#111}
+.big-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border-radius:14px;font-size:26px;font-weight:800;text-align:center;margin-top:18px;padding:14px 16px}
+.big-btn.green{background:#07a050;color:#fff}
+.big-btn.green:active{background:#068544}
+.big-btn.call{background:#fff;color:#067a3d;border:3px solid #07a050}
+.big-btn.call:active{background:#e8f8ee}
+a.big-btn{text-decoration:none}
+.mail-line{text-align:center;font-size:17px;color:#555;margin:20px 8px 0;line-height:1.6}
+.contact{background:#fff;border-radius:16px;border:1px solid #e2e2e2;padding:18px 20px;margin-top:18px;font-size:20px;line-height:1.65;color:#222}
+.contact .row{display:flex;gap:8px}
+.contact .row + .row{margin-top:8px}
+.contact .lab{flex:none;color:#555}
+.contact a{color:#067a3d;font-weight:800;text-decoration:none;word-break:break-all}
+.demo{text-align:center;font-size:15px;color:#888;margin-top:14px}
+/* 下单表单：只有三样 */
+.form-title{font-size:28px;font-weight:800;margin:6px 0 8px}
+.form-sub{font-size:19px;color:#333;margin:0 0 20px;line-height:1.6}
+.field{margin-bottom:22px}
+.field label{display:block;font-size:22px;font-weight:700;margin-bottom:10px}
+.field input,.field textarea{width:100%;font-size:22px;line-height:1.45;padding:18px;border:2px solid #bbb;border-radius:14px;background:#fff;color:#111;resize:none}
+.field input{min-height:68px}
+.field textarea{min-height:104px}
+.field input::placeholder,.field textarea::placeholder{color:#999}
+.field.err input,.field.err textarea{border-color:#d81f26}
+.err-msg{display:none;color:#d81f26;font-size:19px;font-weight:700;margin:-8px 0 16px}
+.err-msg.show{display:block}
+.submit-btn{width:100%;min-height:76px;border-radius:14px;background:#07a050;color:#fff;font-size:27px;font-weight:800;margin-top:6px}
+.submit-btn:active{background:#068544}
+.back-link{display:block;width:100%;min-height:60px;font-size:21px;font-weight:700;color:#067a3d;margin-top:14px}
+/* 成功 / 订单 */
+.msg{text-align:center;padding:36px 8px 10px}
+.msg .ok{width:84px;height:84px;margin:0 auto;color:#07a050}
+.msg h1{font-size:30px;margin:18px 0 10px}
+.msg p{font-size:20px;color:#333;line-height:1.65;margin:0}
+.record{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid #e2e2e2}
+.record .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.record .status{background:#fff3d6;color:#8a5a00;font-size:18px;font-weight:800;padding:5px 14px;border-radius:999px;white-space:nowrap}
+.record .when{font-size:17px;color:#666}
+.record .line{font-size:21px;line-height:1.6;padding:7px 0;border-top:1px solid #eee}
+.record .line span{color:#555}
+.empty{text-align:center;padding:64px 20px}
+.empty h2{font-size:26px;margin:0 0 12px}
+.empty p{font-size:20px;color:#444;line-height:1.65;margin:0 0 8px}
+/* tabBar：只剩两个 */
+.tabbar{flex:none;background:#f7f7f7;border-top:1px solid rgba(0,0,0,.12);display:flex;position:relative;z-index:60;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.tabbar button{flex:1;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#555;font-size:16px;font-weight:600;position:relative}
+.tabbar svg{width:28px;height:28px}
+.tabbar button.on{color:#07a050}
+.tabbar .badge{position:absolute;top:5px;right:calc(50% - 28px);background:#d81f26;color:#fff;font-size:13px;font-weight:700;border-radius:10px;min-width:20px;height:20px;display:none;place-items:center;padding:0 6px}
+.tabbar .badge.show{display:grid}
+@media(min-width:640px){.tabbar{padding-bottom:14px}}
+/* toast / modal / sheet（微信样式） */
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:90;display:none}
+.mask.show{display:block}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(17,17,17,.9);color:#fff;border-radius:12px;z-index:110;text-align:center;display:none;padding:18px 24px;font-size:19px;line-height:1.55;max-width:82%}
+.toast.show{display:block}
+.sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:110;display:none}
+.sheet.show{display:block}
+.sheet .group{background:#f7f7f7;border-radius:14px;overflow:hidden}
+.sheet .group + .group{margin-top:8px}
+.sheet button{display:block;width:100%;min-height:60px;font-size:20px}
+.sheet button + button{border-top:1px solid #e5e5e5}
+.sheet .sheet-title{padding:16px 20px;text-align:center;color:#555;font-size:17px;line-height:1.55;border-bottom:1px solid #e5e5e5}
+.sheet .cancel{font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone" id="phone">
+
+  <div class="statusbar" aria-hidden="true">
+    <span class="time" id="sb-time">9:41</span><span class="island"></span>
+    <span>
+      <svg width="62" height="13" viewBox="0 0 62 13" fill="#000" aria-hidden="true"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="4.8" y="5" width="3" height="7" rx="1"/><rect x="9.6" y="2.5" width="3" height="9.5" rx="1"/><rect x="14.4" y="0" width="3" height="12" rx="1"/><rect x="34" y=".7" width="21" height="11.6" rx="3.4" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="35.5" y="2.2" width="15.5" height="8.6" rx="2"/></svg>
+    </span>
+  </div>
+
+  <div class="navbar">
+    <div class="nav-left">
+      <button type="button" id="nav-back" class="dim" aria-label="返回"><svg width="12" height="20" viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.8 2 9.5l7.5 7.7"/></svg></button>
+      <span class="div"></span>
+      <button type="button" id="nav-home" aria-label="回到首页"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.6V20h12.4V9.6"/></svg></button>
+    </div>
+    <div class="nav-title">江左旧衣回收</div>
+    <div class="capsule">
+      <button type="button" id="capsule-more" aria-label="更多"><span class="dots"><i></i><i></i><i></i></span></button>
+      <span class="div"></span>
+      <button type="button" id="capsule-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7.6"/><circle cx="10" cy="10" r="2.5" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+  </div>
+
+  <div class="scroll" id="scroll">
+
+    <!-- 首页：价格表 + 两个大按钮，就这些 -->
+    <main class="view on" id="view-home">
+      <p class="shop"><b>江左旧衣回收</b><br>来宾市兴宾区 · 上门回收</p>
+
+      <section class="price-card" aria-label="回收价格">
+        <h1>回收价格</h1>
+        <div class="price-row">
+          <div class="name">旧衣服<small>要不脏、不烂</small></div>
+          <div class="amt">6毛<small> / 公斤</small></div>
+        </div>
+        <div class="price-row">
+          <div class="name">丝棉、枕头、鞋、包</div>
+          <div class="amt">1元<small> / 公斤</small></div>
+        </div>
+        <div class="price-row">
+          <div class="name">旧手机、旧电脑</div>
+          <div class="amt ask">看货给价</div>
+        </div>
+        <div class="price-row">
+          <div class="name">冰箱、空调、洗衣机、电视机</div>
+          <div class="amt ask">看货给价</div>
+        </div>
+        <div class="price-row">
+          <div class="name">书本、纸皮</div>
+          <div class="amt ask">看货给价</div>
+        </div>
+      </section>
+
+      <div class="settle"><b>钱怎么给：</b>我们上门称重、亲自处理确认后，当场按上面的价格给钱。没称之前不估价，称多少算多少。</div>
+
+      <button type="button" class="big-btn green" id="btn-sell">我要卖旧东西</button>
+      <a class="big-btn call" href="tel:19151699988">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.5 4.5L8 10.5a12 12 0 0 0 5.5 5.5l2-2.5L20 15v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>
+        打电话
+      </a>
+
+      <p class="mail-line">不在来宾、想寄过来卖的，<br>请先打电话问我们怎么寄。</p>
+
+      <div class="contact">
+        <div class="row"><span class="lab">地址：</span><span>来宾市长梅路463号</span></div>
+        <div class="row"><span class="lab">电话：</span><span><a href="tel:19151699988">19151699988</a>（微信同号）</span></div>
+      </div>
+      <p class="demo">演示版</p>
+    </main>
+
+    <!-- 下单：只填姓名、电话、地址 -->
+    <main class="view" id="view-order">
+      <h1 class="form-title">留下电话和地址</h1>
+      <p class="form-sub">填好点提交，我们会打电话联系你，约好时间上门称重。称完处理确认后，当场给钱。</p>
+
+      <div class="field" id="wrap-name">
+        <label for="f-name">你的姓名</label>
+        <input id="f-name" type="text" placeholder="比如：李阿姨" autocomplete="name">
+      </div>
+      <div class="field" id="wrap-phone">
+        <label for="f-phone">你的电话</label>
+        <input id="f-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel">
+      </div>
+      <div class="field" id="wrap-address">
+        <label for="f-address">你家地址</label>
+        <textarea id="f-address" placeholder="来宾市兴宾区，哪个小区/村，几栋几号"></textarea>
+      </div>
+
+      <p class="err-msg" id="err-msg" role="alert"></p>
+      <button type="button" class="submit-btn" id="btn-submit">提交</button>
+      <button type="button" class="back-link" id="btn-back-home">返回首页</button>
+      <p class="demo">演示版：点提交不会真的派单，信息只留在这个页面里。</p>
+    </main>
+
+    <!-- 提交成功 -->
+    <main class="view" id="view-success">
+      <div class="msg">
+        <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".35"/><path d="M7 12.6 10.6 16 17 8.6" stroke-width="2.2"/></svg>
+        <h1>提交好了</h1>
+        <p>我们会打电话联系你，<br>请留意接听电话。</p>
+      </div>
+      <div id="success-record" style="margin-top:22px"></div>
+      <button type="button" class="big-btn green" id="btn-go-orders">看我的订单</button>
+      <button type="button" class="back-link" id="btn-go-home">返回首页</button>
+    </main>
+
+    <!-- 我的订单：只看提交记录和状态 -->
+    <main class="view" id="view-orders">
+      <h1 class="form-title">我的订单</h1>
+      <p class="form-sub">你提交过的记录在这里。</p>
+      <div id="orders-wrap"></div>
+    </main>
+
+  </div>
+
+  <nav class="tabbar" aria-label="底部导航">
+    <button type="button" class="on" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5h4v5"/></svg>首页
+    </button>
+    <button type="button" data-tab="orders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12V20l-2-1.4L14 20l-2-1.4L10 20l-2-1.4L6 20z"/><path d="M9 8h6M9 12h6"/></svg>我的订单
+      <span class="badge" id="order-badge">0</span>
+    </button>
+  </nav>
+
+  <div class="mask" id="mask"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sheet" id="sheet">
+    <div class="group">
+      <div class="sheet-title">江左旧衣回收 · 演示版</div>
+      <button type="button" data-sheet="home">回到首页</button>
+      <button type="button" data-sheet="orders">我的订单</button>
+    </div>
+    <div class="group"><button type="button" class="cancel" data-sheet="cancel">取消</button></div>
+  </div>
+
+</div>
+<p class="desk-tip">江左旧衣回收 · 演示版（老人简易版）</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* 状态栏时钟 */
+function tick(){var d=new Date(),h=d.getHours()%12;if(h===0)h=12;var m=d.getMinutes();$("sb-time").textContent=h+":"+(m<10?"0":"")+m;}
+tick();setInterval(tick,30000);
+
+var view="home", orders=[];
+
+function show(name){
+  view=name;
+  ["home","order","success","orders"].forEach(function(v){
+    $("view-"+v).classList.toggle("on",v===name);
+  });
+  document.querySelectorAll(".tabbar button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-tab")===name || (name==="order"||name==="success") && b.getAttribute("data-tab")==="home");
+  });
+  $("nav-back").classList.toggle("dim", name==="home");
+  $("scroll").scrollTop=0;
+}
+
+var toastTimer=null;
+function toast(text){
+  var t=$("toast");t.textContent=text;t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+}
+
+/* 首页两个大按钮 */
+$("btn-sell").addEventListener("click",function(){show("order");});
+$("btn-back-home").addEventListener("click",function(){show("home");});
+$("btn-go-home").addEventListener("click",function(){show("home");});
+$("btn-go-orders").addEventListener("click",function(){renderOrders();show("orders");});
+
+/* 提交：只查姓名、电话、地址三样 */
+function recordHTML(o){
+  return '<div class="record"><div class="top"><span class="status">待联系</span><span class="when">'+esc(o.when)+'</span></div>'
+    +'<div class="line"><span>姓名：</span>'+esc(o.name)+'</div>'
+    +'<div class="line"><span>电话：</span>'+esc(o.phone)+'</div>'
+    +'<div class="line"><span>地址：</span>'+esc(o.address)+'</div></div>';
+}
+function renderOrders(){
+  var wrap=$("orders-wrap");
+  if(!orders.length){
+    wrap.innerHTML='<div class="empty"><h2>还没有订单</h2><p>想卖旧东西，点下面这个大按钮，<br>留下电话和地址就行。</p>'
+      +'<button type="button" class="big-btn green" id="empty-sell">我要卖旧东西</button></div>';
+    $("empty-sell").addEventListener("click",function(){show("order");});
+  }else{
+    wrap.innerHTML=orders.map(recordHTML).join("");
+  }
+  var badge=$("order-badge");
+  badge.textContent=orders.length;
+  badge.classList.toggle("show",orders.length>0);
+}
+$("btn-submit").addEventListener("click",function(){
+  var name=$("f-name").value.trim(),
+      phone=$("f-phone").value.trim(),
+      address=$("f-address").value.trim(),
+      err=$("err-msg"), bad=null, msg="";
+  $("wrap-name").classList.remove("err");
+  $("wrap-phone").classList.remove("err");
+  $("wrap-address").classList.remove("err");
+  if(!name){bad="wrap-name";msg="请填你的姓名。";}
+  else if(!/^1\d{10}$/.test(phone)){bad="wrap-phone";msg="电话要填 11 位手机号，请检查一下。";}
+  else if(!address){bad="wrap-address";msg="请填你家地址，我们才知道去哪收。";}
+  if(bad){
+    $(bad).classList.add("err");
+    err.textContent=msg;err.classList.add("show");
+    $(bad).querySelector("input,textarea").focus();
+    return;
+  }
+  err.classList.remove("show");
+  var d=new Date();
+  var when=(d.getMonth()+1)+"月"+d.getDate()+"日 "+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes();
+  var order={name:name,phone:phone,address:address,when:when};
+  orders.unshift(order);
+  $("success-record").innerHTML=recordHTML(order);
+  renderOrders();
+  show("success");
+});
+
+/* tabBar：首页 / 我的订单 */
+document.querySelectorAll(".tabbar button").forEach(function(b){
+  b.addEventListener("click",function(){
+    var tab=b.getAttribute("data-tab");
+    if(tab==="orders")renderOrders();
+    show(tab);
+  });
+});
+
+/* 导航栏 / 胶囊按钮 */
+$("nav-back").addEventListener("click",function(){
+  if(view==="order"||view==="success")show("home");
+  else if(view==="orders")show("home");
+});
+$("nav-home").addEventListener("click",function(){show("home");});
+function openSheet(){$("mask").classList.add("show");$("sheet").classList.add("show");}
+function closeSheet(){$("mask").classList.remove("show");$("sheet").classList.remove("show");}
+$("capsule-more").addEventListener("click",openSheet);
+$("capsule-close").addEventListener("click",function(){toast("演示版：正式小程序里点这里会关闭小程序。");});
+$("mask").addEventListener("click",closeSheet);
+document.querySelectorAll("[data-sheet]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var a=b.getAttribute("data-sheet");closeSheet();
+    if(a==="home")show("home");
+    else if(a==="orders"){renderOrders();show("orders");}
+  });
+});
+
+renderOrders();
+})();
+</script>
+</body>
+</html>
